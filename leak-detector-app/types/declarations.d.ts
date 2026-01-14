@@ -1,1 +1,1 @@
-declare module 'react-native-get-sms-android';
+// Type declarations for untyped modules can be added here

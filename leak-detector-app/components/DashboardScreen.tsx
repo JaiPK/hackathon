@@ -2,8 +2,7 @@ import { useEffect, useState } from "react";
 import { View, Text, StyleSheet, ScrollView, ActivityIndicator, RefreshControl, Pressable, Alert } from "react-native";
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
-import { analyticsAPI, transactionsAPI } from "../utils/apiClient";
-import { smsService } from "../utils/smsService";
+import { analyticsAPI } from "../utils/apiClient";
 import { useRouter } from "expo-router";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Colors, Gradients, Typography, Spacing, BorderRadius, Shadows } from "../constants/Theme";
@@ -23,7 +22,6 @@ export default function DashboardScreen() {
   const [summary, setSummary] = useState<any>(null);
   const [leaks, setLeaks] = useState<Leak[]>([]);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
-  const [syncing, setSyncing] = useState(false);
   const router = useRouter();
 
   useEffect(() => {
@@ -66,36 +64,7 @@ export default function DashboardScreen() {
     }
   };
 
-  const handleSyncSMS = async () => {
-    setSyncing(true);
-    try {
-      const hasPerm = await smsService.requestPermissions();
-      if (!hasPerm) {
-        Alert.alert("Permission Denied", "Please grant SMS permission to sync transactions.");
-        return;
-      }
 
-      const messages = await smsService.getAllSMS();
-      if (messages.length === 0) {
-        Alert.alert("No SMS Found", "No transaction messages found in your inbox.");
-        return;
-      }
-
-      const transactions = smsService.parseSMS(messages);
-      if (transactions.length > 0) {
-        await transactionsAPI.sync(transactions);
-        Alert.alert("Success!", `Synced ${transactions.length} transactions`);
-        loadData();
-      } else {
-        Alert.alert("No Transactions", `Scanned ${messages.length} SMS but found no transactions.`);
-      }
-    } catch (error: any) {
-      console.error("Sync error:", error);
-      Alert.alert("Sync Failed", error.message || "Could not sync transactions");
-    } finally {
-      setSyncing(false);
-    }
-  };
 
   const onRefresh = () => {
     setRefreshing(true);
@@ -129,35 +98,7 @@ export default function DashboardScreen() {
         <Text style={styles.subtitle}>Track your spending leaks</Text>
       </View>
 
-      {/* Sync Button */}
-      <Pressable
-        style={({ pressed }) => [
-          styles.syncButton,
-          syncing && styles.syncButtonDisabled,
-          pressed && !syncing && styles.syncButtonPressed
-        ]}
-        onPress={handleSyncSMS}
-        disabled={syncing}
-      >
-        <LinearGradient
-          colors={syncing ? [Colors.textLight, Colors.textSecondary] : Gradients.primary}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 0 }}
-          style={styles.syncButtonGradient}
-        >
-          {syncing ? (
-            <>
-              <ActivityIndicator color={Colors.surface} size="small" style={{ marginRight: 8 }} />
-              <Text style={styles.syncButtonText}>Scanning Inbox...</Text>
-            </>
-          ) : (
-            <>
-              <Ionicons name="phone-portrait-outline" size={20} color={Colors.surface} style={{ marginRight: 8 }} />
-              <Text style={styles.syncButtonText}>Scan SMS & Sync</Text>
-            </>
-          )}
-        </LinearGradient>
-      </Pressable>
+
 
       {/* Stats Grid */}
       {summary && (
@@ -213,7 +154,7 @@ export default function DashboardScreen() {
           <Ionicons name="bar-chart-outline" size={64} color={Colors.textLight} style={{ marginBottom: Spacing.md }} />
           <Text style={styles.emptyTitle}>No Data Yet</Text>
           <Text style={styles.emptyText}>
-            Tap "Scan SMS & Sync" to analyze your spending
+            Upload transaction data to analyze your spending
           </Text>
         </View>
       )}

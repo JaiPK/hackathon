@@ -60,7 +60,7 @@ export default function TransactionsScreen() {
                 ListEmptyComponent={
                     <View style={{ padding: 20, alignItems: 'center' }}>
                         <Text style={styles.merchant}>No transactions yet</Text>
-                        <Text style={styles.date}>Sync SMS from Dashboard to see data</Text>
+                        <Text style={styles.date}>Upload CSV from Dashboard to see data</Text>
                     </View>
                 }
             />
